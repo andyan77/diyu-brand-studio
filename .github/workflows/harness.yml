@@ -34,6 +34,10 @@ jobs:
           bad = [p for p in paths if blocked.search(p)]
           if bad:
               sys.exit("Unexpected private or generated path in public tree: " + ", ".join(bad))'
+          if git grep -nI -E '/home/[A-Za-z]|/mnt/[a-z]/|[A-Za-z]:\\Users|/Users/[A-Za-z]' -- . ':!.github'; then
+            echo "Local machine path found in public tree" >&2
+            exit 1
+          fi
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "v$(tr -d '\r\n' < VERSION)"
           fi
@@ -54,6 +58,7 @@ jobs:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.2-rc.9'
     runs-on: ubuntu-latest
+    environment: release-draft   # required reviewer: the owner approves each draft before it is created
     permissions:
       contents: write
     timeout-minutes: 5

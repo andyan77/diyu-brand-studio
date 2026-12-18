@@ -28,7 +28,7 @@
 
 ## 运行包、安装与回滚
 
-构建、绑定、安装、激活、回滚是互不隐含的独立动作。测试、打包、拉取代码和打开会话都不会改变生效版本。命令在开发工作树根目录执行，ROOT 是安装根（建议 ~/diyu-brand-studio-live/Runtime，演练请用临时目录）。下面命令里的 $PY 是部署用的 3.11+ 解释器的绝对路径，先设一次：本机默认 python3 可能是 3.10，也可能没有 python 命令，所以不要写裸 python。目录布局：ROOT/releases/版本 是只读的不可变快照，ROOT/current 是唯一生效指针（符号链接），ROOT/binding.json 记录部署绑定的项目目录，哪个版本在用只看 current 指针，不另存任何会过期的记录（没有“上一版本”文件）。回滚就是指定一个已安装的版本号切过去：activate 的输出里 was 是切换前的版本，status 列出全部已安装版本。项目数据在 ROOT 之外，例如 ~/diyu-brand-studio-live/Workspace/Projects。选址三条：不放在任何 Git 仓库内，也不放在带其他项目指令文件的目录之下（宿主各有查找规则：Claude Code 会逐级向上加载 CLAUDE.md，Codex 从 Git 项目根向当前目录累计 AGENTS.md，按官方文档找不到项目根时只看当前目录；避开带别的项目指令的目录最保守，已有的 /home/diyu/diyu-studio 就是另一个仓库，不要放进去）；放在 WSL 自己的 Linux 文件系统上（权限位与符号链接行为确定；/mnt 下的行为取决于挂载选项，本机未验证）；安装根与项目目录分开，各自备份。
+构建、绑定、安装、激活、回滚是互不隐含的独立动作。测试、打包、拉取代码和打开会话都不会改变生效版本。命令在开发工作树根目录执行，ROOT 是安装根（建议 ~/diyu-brand-studio-live/Runtime，演练请用临时目录）。下面命令里的 $PY 是部署用的 3.11+ 解释器的绝对路径，先设一次：本机默认 python3 可能是 3.10，也可能没有 python 命令，所以不要写裸 python。目录布局：ROOT/releases/版本 是只读的不可变快照，ROOT/current 是唯一生效指针（符号链接），ROOT/binding.json 记录部署绑定的项目目录，哪个版本在用只看 current 指针，不另存任何会过期的记录（没有“上一版本”文件）。回滚就是指定一个已安装的版本号切过去：activate 的输出里 was 是切换前的版本，status 列出全部已安装版本。项目数据在 ROOT 之外，例如 ~/diyu-brand-studio-live/Workspace/Projects。选址三条：不放在任何 Git 仓库内，也不放在带其他项目指令文件的目录之下（宿主各有查找规则：Claude Code 会逐级向上加载 CLAUDE.md，Codex 从 Git 项目根向当前目录累计 AGENTS.md，按官方文档找不到项目根时只看当前目录；避开带别的项目指令的目录最保守，本机上其他已有的仓库或带指令文件的目录不要用）；放在 WSL 自己的 Linux 文件系统上（权限位与符号链接行为确定；/mnt 下的行为取决于挂载选项，本机未验证）；安装根与项目目录分开，各自备份。
 
 ```bash
 PY=~/diyu-brand-studio-live/Python/bin/python        # 部署用的 3.11+ 解释器（例：虚拟环境里的 python），绝对路径
