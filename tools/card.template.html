@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harness R2｜作品验收</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:20px;background:#f5f5ef;color:#163937;font:16px/1.62 system-ui}header{background:#10353b;padding:23px 28px;color:white;border-radius:13px}h1,h2,h3,p{margin:.5em 0}small{letter-spacing:.06em}section,article{padding:18px 23px;border:1px solid #d7dfdb;background:white;border-radius:12px;margin:12px 0}label{display:block;margin:6px 0}input:not([type=checkbox]),textarea,select,button{font:inherit;max-width:100%;border:1px solid #9cacaa;border-radius:6px;padding:8px;color:inherit;background:white}input:not([type=checkbox]),textarea,select{width:100%}input[type=checkbox]{accent-color:#076c60;width:16px;height:16px}button{cursor:pointer;padding:8px 15px;margin-right:5px}button.primary{background:#076c60;color:white}button:disabled{opacity:.45}#status{position:sticky;top:0;z-index:2;background:#123b3c;color:white;padding:12px 19px;border-radius:8px}#status[data-r=B],#status[data-r=F]{background:#8c3b29}#status[data-r=P]{background:#00755d}.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.opt{display:flex;flex-wrap:wrap;gap:6px 20px}article h3{color:#076c60}aside{color:#7e4232}#report{white-space:pre-wrap}button:hover{outline:2px solid #4ca995}article{break-inside:avoid}
+@media(max-width:650px){body{padding:10px}.cols{display:block}h1{font-size:24px}}@media print{button,#load{display:none}#status{position:static}body{font-size:12px}textarea{display:none}article,section{padding:10px}input{height:28px}#report{white-space:pre-wrap;overflow-wrap:anywhere}}
+</style>
+<header><small>HARNESS　 /　R2　 ·　 @@VERSION@@　 ·　 OFFLINE</small><h1>作品验收对照表</h1>先约定标准，再看作品。结论只反映本表记录，不能替代实物查验、签收或发布许可。</header>
+<section><div id="load"><label>继续上次记录　导入本表导出的 JSON<input type="file" accept=".json" id="file"></label>数据仅在当前页面处理。独立表供预审，数量、逐件证据和签收以工作台为准。离开前请导出。JSON 包含内部评审意见，不能放入客户包。</div>
+<fieldset id="setup" style="border:none;margin:0;padding:0"><h2>01　固定本次核验范围</h2>
+<div class="cols"><label>项目编号和委托版本<input id="job"></label><label>候选版本与原件摘要或清单编号<input id="version"></label>
+<label>用途<select id="use"></select></label><label>评阅者与日期<input id="who"></label></div>
+<label>场景、使用任务、观察条件与可接受答案<textarea id="task"></textarea></label><label>已确认要求、事实来源、授权及证据目录<textarea id="sources"></textarea></label>
+<h3>承担本次交付的专家</h3><div class="opt" id="roles"></div>
+<h3>条件项</h3><div id="opt"></div>
+<label>未启用的条件项及排除原因（存在排除项时必填）<textarea id="reason"></textarea></label>
+<h3>本次合同模块</h3><div class="opt" id="mods"></div>
+<p>全不选即自由委托，逐件目录仍需在 S03 中核验。模块有多件时，证据须指向覆盖每件的索引，不能只查代表图。</p>
+</fieldset>
+<button id="lock" class="primary">确认范围，开始核验</button><button id="reset" hidden>重开范围并清空裁决</button></section>
+<div id="status">尚未确定范围</div>
+<div id="rows"></div>
+<section><h2>02　记录采用意见</h2><p>不参与合格判定。若实际选择新稿，重新核对该版本。</p>
+<select id="pick"><option>未决定</option><option>拟采用</option><option>不采用</option><option>平局</option></select>
+<textarea id="note" placeholder="偏好说明、具体差异、后续工作"></textarea>
+<p id="report"></p><button id="save" class="primary" disabled>导出内部 JSON</button><button id="print">打印核验记录</button></section>
+<script type="application/json" id="data">@@RULES@@</script>
+<script>
+const $=id=>document.getElementById(id),rules=JSON.parse($('data').textContent).map(r=>[r[0].split(' ')[0],...r])
+const special=@@CONDITIONS@@
+const fields=['job','version','use','who','task','sources','reason']
+const checks=(group,id,label,checked=false)=>{const x=document.createElement('input'),l=document.createElement('label');x.id=id;x.type='checkbox';x.checked=checked;l.append(x,label);$(group).append(l)}
+for(const id of ['V1','V2','V5'])checks('roles',id,id,id==='V1')
+for(const [id,n,q] of rules){
+ if(id.startsWith('M'))checks('mods',id,n)
+ if(id.startsWith('U'))$('use').add(new Option(n+' · '+q,id,id==='U02',id==='U02'))
+ if(id in special)checks('opt',id,n+' · '+special[id],true)
+}
+function setup(){for(const k in special)$(k).parentNode.hidden=!$(k.slice(0,2)).checked}
+$('roles').onchange=setup;setup()
+let current=[],overall='U'
+const names={B:'阻断',F:'返工',U:'待证',P:'合格'}
+function selectRules(){return rules.filter(([id])=>id.startsWith('S')||id===$('use').value||(id.startsWith('M')&&$(id).checked)||(id.startsWith('V')&&$(id.slice(0,2)).checked&&(!(id in special)||$(id).checked)))}
+function begin(known={}){
+ if(!['V1','V2','V5'].some(k=>$(k).checked))return alert('至少选一位专家')
+ for(let f of fields)if(!$(f).value.trim()&&(f!=='reason'||Object.keys(special).some(k=>!$(k).parentNode.hidden&&!$(k).checked)))return alert('请填写 '+$(f).parentNode.innerText.split('\\n')[0])
+ if($('V1').checked && $('use').value==='U02' && !$('V1-05').checked)return alert('竞标需核对取舍')
+ current=selectRules()
+ $('rows').replaceChildren()
+ for(const [id,n,q,pass,fail] of current){
+ const box=document.createElement('article')
+ box.innerHTML='<h3></h3><p></p><aside></aside><div class="cols"><label>观察结论<select class="grade"><option value="U">U 待证</option><option value="P">P 通过</option><option value="F">F 返工</option><option value="B">B 阻断</option></select></label><label>证据定位，文件及页码或区域<input class="ref"></label></div><label>实际观察与标准比较，或缺证与修复动作<textarea class="fact"></textarea></label>'
+ box.querySelector('h3').textContent=n+'　'+q;box.querySelector('p').textContent='合格依据　'+pass;box.querySelector('aside').textContent='失败例　'+fail
+ box.id='row'+id;$('rows').append(box)
+ for(let k of ['grade','ref','fact'])if(known[id]?.[k])box.querySelector('.'+k).value=known[id][k]
+ }
+ $('setup').disabled=true;$('save').disabled=false;$('lock').hidden=true;$('reset').hidden=false;update()
+}
+function read(){
+ const result={}
+ for(let [id] of current){
+ const x=result[id]={}
+ for(let k of ['grade','ref','fact'])x[k]=$('row'+id).querySelector('.'+k).value.trim()
+ x.outcome=x.grade==='P'&&(!x.ref||@@EMPTY@@.includes(x.fact))?'U':names[x.grade]?x.grade:'U'
+ }
+ return result
+}
+function update(){
+ if(!current.length)return
+ const d=read(),count={B:0,F:0,U:0,P:0},issues=[]
+ for(let [id,x] of Object.entries(d)){
+ count[x.outcome]++
+ if(x.outcome!=='P')issues.push(id+' '+names[x.outcome])
+ }
+ overall=Object.keys(count).find(k=>count[k])
+ $('status').dataset.r=overall;$('status').textContent=names[overall]+'　·　通过 '+count.P+' / '+current.length+'　阻断 '+count.B+'　返工 '+count.F+'　待证 '+count.U
+ $('report').textContent=(issues.join('，')||'条款通过，待本人核实并另行签收。')+'\n通过项缺少定位或观察说明时自动转待证。'
+}
+$('rows').oninput=update;$('lock').onclick=()=>begin()
+function reset(){
+ current=[];$('rows').replaceChildren();$('setup').disabled=false;$('reset').hidden=true;$('lock').hidden=false;$('save').disabled=true;$('status').textContent='尚未确定范围';$('status').dataset.r='';$('report').textContent='';$('note').value='';$('pick').selectedIndex=0
+}
+$('reset').onclick=()=>{if(confirm('将清空当前核验结论。已导出的文件不受影响。'))reset()}
+function snapshot(){
+ return {schema:'harness.review.r2.1',created:new Date().toISOString(),contract:Object.fromEntries(fields.map(k=>[k,$(k).value])),checked:[...document.querySelectorAll('#setup input:checked')].filter(x=>!x.parentNode.hidden).map(x=>x.id),records:read(),overall,preference:$('pick').value,note:$('note').value}
+}
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));a.download='review-R2-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('file').onchange=async e=>{
+ try{
+ const d=JSON.parse(await e.target.files[0].text())
+ if(d.schema!=='harness.review.r2.1'||!Array.isArray(d.checked)||!d.records||!d.contract)throw Error()
+ if(current.length&&!confirm('替换当前核验记录？'))return
+ reset()
+ for(let k of fields)$(k).value=d.contract[k]||''
+ for(let x of document.querySelectorAll('#setup input[type=checkbox]'))x.checked=d.checked.includes(x.id)
+ setup();begin(d.records);$('pick').value=d.preference;$('note').value=d.note
+ }catch{alert('记录不兼容，请使用本表导出的 JSON')}finally{e.target.value=''}
+}
+$('print').onclick=()=>{
+ if(!current.length)return alert('请先确认范围')
+ const x=$('report'),old=x.textContent
+ x.textContent=old+'\n'+fields.map(k=>$(k).parentNode.firstChild.textContent+'　'+$(k).value).join('\n')+'\n'+Object.entries(read()).map(([id,v])=>[id,v.outcome,v.ref,v.fact].join('　')).join('\n')+'\n采用意见　'+$('pick').value+' '+$('note').value
+ window.print();x.textContent=old
+}
+</script></html>
