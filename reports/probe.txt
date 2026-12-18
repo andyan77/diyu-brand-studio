@@ -1,1 +1,0 @@
-probe: private-looking path must be rejected by CI
