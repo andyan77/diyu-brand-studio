@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "modules": {
+    "concept": {
+      "name": "创意企划",
+      "unit": "套",
+      "accept": "入选创意的核心关系、代表作及选择依据。候选与入选结果分开。"
+    },
+    "art_direction": {
+      "name": "艺术指导",
+      "unit": "套",
+      "accept": "入选艺术语言、视觉世界及足以判断实现效果的代表作品。"
+    },
+    "board": {
+      "name": "创意拼版",
+      "unit": "件",
+      "accept": "每件有独立的综合观看价值，标明用途和组成关系。"
+    },
+    "hero": {
+      "name": "主视觉大片",
+      "unit": "张",
+      "accept": "各有可识别的核心画面，能独立传达品牌或核心创意。"
+    },
+    "commercial": {
+      "name": "商业展示",
+      "unit": "张",
+      "accept": "各自帮助判断商品魅力、版型、穿着或搭配。"
+    },
+    "detail": {
+      "name": "商品细节",
+      "unit": "张",
+      "accept": "可辨设计、结构、材质或工艺，按可信商品依据核实。"
+    },
+    "candid": {
+      "name": "时装抓拍",
+      "unit": "张",
+      "accept": "通过不同人物状态、动作或时刻表现生命力与时装态度。"
+    },
+    "supplement": {
+      "name": "补充资产",
+      "unit": "张",
+      "accept": "逐张对应具体造型、情境或使用缺口，说明新增用途。"
+    },
+    "reserve": {
+      "name": "机动创意资产",
+      "unit": "张",
+      "accept": "由当前作者决定用途，交一张有独立新增价值的作品。"
+    },
+    "styling": {
+      "name": "造型方案",
+      "unit": "套",
+      "accept": "组合可辨、差异有意义，成片可作为证据。角度变化不增加套数。"
+    },
+    "motion": {
+      "name": "动态构想与关键帧",
+      "unit": "组",
+      "accept": "每组有明确变化、连续画面、先后关系与必要说明。仅静态关键帧。"
+    },
+    "design": {
+      "name": "商业设计",
+      "unit": "件",
+      "accept": "每件具有完整商业功能。多页作品交齐页面及顺序，按一件验收。"
+    },
+    "content": {
+      "name": "内容企划",
+      "unit": "套",
+      "accept": "有受众、编辑观点及可判断的代表样张。"
+    },
+    "editorial": {
+      "name": "编辑内容",
+      "unit": "篇",
+      "accept": "每篇可独立阅读，图文及顺序完整。"
+    },
+    "copy": {
+      "name": "商业文案",
+      "unit": "套",
+      "accept": "实际文案与发布位置对应，事实有依据。"
+    },
+    "proposal": {
+      "name": "正式提案",
+      "unit": "套",
+      "accept": "完整可读的方向、作品、取舍和制作依据。"
+    }
+  },
+  "stills": [
+    "hero",
+    "commercial",
+    "detail",
+    "candid",
+    "supplement",
+    "reserve"
+  ],
+  "presets": {
+    "pitch": {
+      "name": "创意竞标",
+      "role": "V1",
+      "use": "pitch",
+      "description": "三组方向供选，成片另议",
+      "qty": {
+        "concept": 3,
+        "art_direction": 3,
+        "board": 3,
+        "hero": 0,
+        "commercial": 0,
+        "detail": 0,
+        "candid": 0,
+        "supplement": 0,
+        "reserve": 0,
+        "styling": 0,
+        "motion": 0,
+        "design": 0,
+        "content": 0,
+        "editorial": 0,
+        "copy": 0,
+        "proposal": 1
+      }
+    },
+    "essential": {
+      "name": "精选商拍",
+      "role": "V2",
+      "use": "prepare",
+      "description": "单品主推 · 12 张",
+      "qty": {
+        "concept": 1,
+        "art_direction": 1,
+        "board": 1,
+        "hero": 3,
+        "commercial": 4,
+        "detail": 2,
+        "candid": 2,
+        "supplement": 0,
+        "reserve": 1,
+        "styling": 2,
+        "motion": 0,
+        "design": 1,
+        "content": 0,
+        "editorial": 0,
+        "copy": 0,
+        "proposal": 0
+      }
+    },
+    "standard": {
+      "name": "标准商拍",
+      "role": "V2",
+      "use": "prepare",
+      "description": "常规上新 · 24 张",
+      "qty": {
+        "concept": 1,
+        "art_direction": 1,
+        "board": 2,
+        "hero": 5,
+        "commercial": 7,
+        "detail": 4,
+        "candid": 3,
+        "supplement": 4,
+        "reserve": 1,
+        "styling": 4,
+        "motion": 2,
+        "design": 3,
+        "content": 0,
+        "editorial": 0,
+        "copy": 0,
+        "proposal": 0
+      }
+    },
+    "campaign": {
+      "name": "完整 Campaign",
+      "role": "V1",
+      "use": "prepare",
+      "description": "整案传播 · 36 张",
+      "qty": {
+        "concept": 1,
+        "art_direction": 1,
+        "board": 3,
+        "hero": 8,
+        "commercial": 10,
+        "detail": 6,
+        "candid": 5,
+        "supplement": 6,
+        "reserve": 1,
+        "styling": 6,
+        "motion": 4,
+        "design": 6,
+        "content": 1,
+        "editorial": 1,
+        "copy": 0,
+        "proposal": 1
+      }
+    },
+    "ecommerce": {
+      "name": "电商上新",
+      "role": "V5",
+      "use": "prepare",
+      "description": "展示与细节 · 24 张",
+      "qty": {
+        "concept": 1,
+        "art_direction": 1,
+        "board": 1,
+        "hero": 2,
+        "commercial": 10,
+        "detail": 6,
+        "candid": 1,
+        "supplement": 4,
+        "reserve": 1,
+        "styling": 4,
+        "motion": 0,
+        "design": 2,
+        "content": 1,
+        "editorial": 1,
+        "copy": 0,
+        "proposal": 0
+      }
+    },
+    "custom": {
+      "name": "自由配置",
+      "role": "V1",
+      "use": "explore",
+      "description": "从零选配或按简报交付",
+      "qty": {
+        "concept": 0,
+        "art_direction": 0,
+        "board": 0,
+        "hero": 0,
+        "commercial": 0,
+        "detail": 0,
+        "candid": 0,
+        "supplement": 0,
+        "reserve": 0,
+        "styling": 0,
+        "motion": 0,
+        "design": 0,
+        "content": 0,
+        "editorial": 0,
+        "copy": 0,
+        "proposal": 0
+      }
+    }
+  }
+}

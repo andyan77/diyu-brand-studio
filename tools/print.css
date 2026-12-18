@@ -1,0 +1,26 @@
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.73 "Noto Sans CJK SC",sans-serif;color:#152e37}
+section{width:210mm;height:296.8mm;position:relative;padding:49px 56px 60px;break-after:page}
+header,footer{display:flex;justify-content:space-between;color:#087166;font:bold 12px Arial;letter-spacing:1.1px;border-bottom:2px solid;padding-bottom:12px}
+footer{position:absolute;bottom:33px;left:56px;right:56px;border-bottom:0;border-top:1px solid #b1cac6;padding:12px 0 0;color:#496666}
+h1{font-size:30px;letter-spacing:-.65px;margin:21px 0 12px}
+h2{color:#076c60;font-size:18px;margin:19px 0 6px}
+p{margin:7px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.62;margin:12px 0;overflow-wrap:anywhere}
+td,th{padding:10px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #c7d7d6}
+th{background:#163942;color:white;font-weight:500}
+tr:nth-child(odd) td{background:#f1f6f5}
+td:first-child{font-weight:bold;color:#066759;width:19%}
+section.dense td{padding:7px 8px;font-size:14px}
+table.mod td{padding:8px;font-size:14px}
+table.mod td:first-child{width:21%}
+table.mod td:last-child{width:56%}
+aside{padding:11px 15px;background:#ddf3eb;border-left:4px solid #00836d;margin:12px 0}
+section:first-of-type{background:#10353b;color:white}
+section:first-of-type h1{font-size:34px;margin-top:39px}
+section:first-of-type h2,section:first-of-type header,section:first-of-type footer{color:#91e6cb}
+section:first-of-type td{color:white;background:transparent;border-color:#426369}
+section:first-of-type th{background:#235359}
+section:first-of-type aside{background:#235359}
+section:first-of-type p{color:#d6ebe8}

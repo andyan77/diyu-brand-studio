@@ -1,0 +1,76 @@
+name: Harness CI and release draft
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v1.0.2-rc.9']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Validate public source and tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s VERSION
+          test -s tools/build.py
+          test -s requirements.txt
+          git ls-files -z | python -c '
+          import re,sys
+          paths = sys.stdin.buffer.read().decode().split("\0")
+          blocked = re.compile(r"(^|/)(\.env(\..*)?|\.codex|\.claude|reports|evidence|Projects|Workspace|Runtime|exports|memories(_v2)?|auth\.json|binding\.json)(/|$)|\.(key|pem|zip|jsonl)$", re.I)
+          bad = [p for p in paths if blocked.search(p)]
+          if bad:
+              sys.exit("Unexpected private or generated path in public tree: " + ", ".join(bad))'
+          if git grep -nI -E '/home/[A-Za-z]|/mnt/[a-z]/|[A-Za-z]:\\Users|/Users/[A-Za-z]' -- . ':!.github'; then
+            echo "Local machine path found in public tree" >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(tr -d '\r\n' < VERSION)"
+          fi
+      - name: Test in disposable storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements.txt
+          python tools/build.py check
+          T="$RUNNER_TEMP/harness"
+          mkdir -p "$T/home" "$T/studio" "$T/tmp"
+          env -i PATH="$PATH" HOME="$T/home" STUDIO_HOME="$T/studio" TMPDIR="$T/tmp" PYTHONDONTWRITEBYTECODE=1 \
+            python -m unittest discover -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          grep -Eq '^Ran [1-9][0-9]* tests? ' "$RUNNER_TEMP/tests.log"
+          grep -Eq '^OK( |$)' "$RUNNER_TEMP/tests.log"
+
+  draft:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.2-rc.9'
+    runs-on: ubuntu-latest
+    environment: release-draft   # required reviewer: the owner approves each draft before it is created
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - name: Draft only for an existing reviewed tag on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --prerelease --title "Harness $GITHUB_REF_NAME" \
+            --notes "Source $GITHUB_SHA. Draft only. Attach independently verified runtime and SHA256SUMS before publication. No production deployment."

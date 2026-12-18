@@ -1,0 +1,3 @@
+Pillow>=10
+# PyMuPDF 2.x drags in onnxruntime, numpy and networkx (~190 MB) for features this app does not use; 1.x renders PDF pages on its own.
+PyMuPDF>=1.23,<2
