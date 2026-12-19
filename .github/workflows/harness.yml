@@ -34,7 +34,7 @@ jobs:
           bad = [p for p in paths if blocked.search(p)]
           if bad:
               sys.exit("Unexpected private or generated path in public tree: " + ", ".join(bad))'
-          if git grep -nI -E '/home/[A-Za-z]|/mnt/[a-z]/|[A-Za-z]:\\Users|/Users/[A-Za-z]' -- . ':!.github'; then
+          if git grep -nI -E '/home/[A-Za-z]|/mnt/[a-z]/|[A-Za-z]:\\Users|/Users/[A-Za-z]|~/diyu-[a-z-]+' -- . ':!.github'; then
             echo "Local machine path found in public tree" >&2
             exit 1
           fi
